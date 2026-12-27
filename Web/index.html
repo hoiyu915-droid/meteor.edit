@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="stylesheet" href="editor.css" />
+    <title>Meteor Edit</title>
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <div class="brand">
+          <img src="mark.svg" alt="" /><strong>Meteor Edit</strong
+          ><button data-cmd="sidebar" title="隱藏側邊欄  ⌘B" data-icon="panel"></button>
+        </div>
+        <div id="switcher">
+          <button data-side="notes" class="active" data-icon="notes">記事</button
+          ><button data-side="project" data-icon="folder">專案</button>
+        </div>
+        <div id="noteSide">
+          <div class="searchbox">
+            <span data-icon="search"></span
+            ><input
+              id="noteQuery"
+              placeholder="搜尋記事內容"
+              type="search"
+              aria-label="搜尋記事內容"
+              autocomplete="off"
+            />
+          </div>
+          <div class="section">
+            <h3>快速記事<span id="noteCount"></span></h3>
+            <div class="fill"></div>
+            <button data-cmd="noteFolder" data-icon="folderOpen" title="顯示記事資料夾"></button
+            ><button data-cmd="quick" data-icon="plus" title="新增快速記事  ⌥⌘N"></button>
+          </div>
+          <div id="noteList" class="list"></div>
+          <div class="section" id="recentsTitle">
+            <h3>最近開啟</h3>
+            <div class="fill"></div>
+            <button data-cmd="clearRecent" data-icon="clear" title="清除最近開啟列表"></button
+            ><button data-cmd="open" data-icon="folderOpen" title="開啟檔案  ⌘O"></button>
+          </div>
+          <div id="recents" class="list"></div>
+        </div>
+        <div id="projectSide" hidden>
+          <div class="section">
+            <h3 id="projectName">專案檔案</h3>
+            <div class="fill"></div>
+            <button data-icon="refresh" data-cmd="refreshTree" title="重新整理"></button
+            ><button data-cmd="folder" data-icon="folderOpen" title="開啟資料夾  ⇧⌘O"></button>
+          </div>
+          <div id="tree"></div>
+        </div>
+        <div class="sidebottom">
+          <button data-cmd="help" data-icon="keys" title="鍵盤快捷鍵  ⇧⌘/">快捷鍵</button>
+          <div class="fill"></div>
+          <button data-cmd="theme" data-icon="theme" title="切換外觀"></button
+          ><button data-cmd="settings" data-icon="settings" title="編輯器設定"></button>
+        </div>
+      </aside>
+      <div id="divider"></div>
+      <main>
+        <div class="topbar">
+          <button data-cmd="sidebar" data-icon="panel" title="顯示側邊欄  ⌘B" id="expand"></button>
+          <div id="tabBar" role="tablist"></div>
+          <button class="addtab" data-cmd="new" title="新增文件  ⌘N" data-icon="plus"></button>
+          <div class="fill"></div>
+          <button data-cmd="quick" title="快速記事" class="orange quick" data-icon="edit">
+            快速記事<kbd id="quickKey">⌥⌘N</kbd>
+          </button>
+        </div>
+        <div class="toolbar" role="toolbar" aria-label="檔案與編輯">
+          <button data-cmd="new" data-icon="new" title="新增文件  ⌘N" class="wideTool"></button>
+          <button data-cmd="open" data-icon="folderOpen" title="開啟檔案  ⌘O"></button>
+          <button data-cmd="save" data-icon="save" title="儲存  ⌘S"></button>
+          <button data-cmd="saveAll" data-icon="saveAll" title="全部儲存  ⌥⌘S" class="wideTool"></button>
+          <button data-cmd="share" data-icon="share" title="分享文字…" class="wideTool"></button>
+          <i></i>
+          <button data-cmd="cutText" data-icon="cut" title="剪下  ⌘X"></button>
+          <button data-cmd="copyText" data-icon="copy" title="複製  ⌘C"></button>
+          <button data-cmd="pasteText" data-icon="paste" title="貼上  ⌘V"></button>
+          <i></i>
+          <button data-cmd="undo" data-icon="undo" title="復原  ⌘Z"></button
+          ><button data-cmd="redo" data-icon="redo" title="重做  ⇧⌘Z"></button>
+          <i></i>
+          <button data-cmd="find" data-icon="search" title="尋找與取代  ⌘F"></button>
+          <button data-cmd="wrap" data-icon="wrap" title="自動換行  ⌥Z"></button>
+          <div class="fill"></div>
+          <button data-cmd="validate" data-icon="checkFile" title="檢查格式  ⇧⌘K">
+            <span>檢查</span>
+          </button>
+          <button data-cmd="format" data-icon="format" title="格式化文件  ⇧⌘F"><span>排版</span></button>
+          <button data-cmd="preview" data-icon="preview" title="Markdown 預覽  ⇧⌘V">
+            <span>預覽</span>
+          </button>
+          <i></i>
+          <button data-cmd="copyCode" data-icon="copyCode" title="複製為 Markdown 程式碼區塊  ⇧⌘C">
+            <span>複製程式碼</span>
+          </button>
+          <button data-cmd="more" data-icon="more" title="更多操作"></button>
+        </div>
+        <div id="formatBar" role="toolbar" aria-label="編輯工具列">
+          <button data-cmd="languages" id="langTop" title="切換語法分色"></button>
+          <div id="strip"></div>
+          <button
+            id="overflow"
+            hidden
+            data-cmd="overflow"
+            data-icon="more"
+            title="更多編輯工具"
+          ></button>
+        </div>
+        <div id="work">
+          <div id="editor"></div>
+          <div id="splitter" hidden></div>
+          <div id="preview" hidden>
+            <div class="previewHeader">
+              <span data-icon="book"></span>預覽
+              <div class="fill"></div>
+              <button data-cmd="preview" data-icon="x" title="關閉預覽"></button>
+            </div>
+            <article id="rendered"></article>
+          </div>
+        </div>
+        <div id="message" hidden>
+          <span id="messageBody"></span>
+          <div class="fill"></div>
+          <button data-cmd="dismiss" data-icon="x" title="關閉提示"></button>
+        </div>
+        <footer>
+          <button data-cmd="reveal" id="saveState" title="顯示檔案位置"></button>
+          <div class="fill"></div>
+          <button data-cmd="goLine" title="前往行號  ⌘L" id="cursor"></button>
+          <button id="indent" data-cmd="indentMenu" title="縮排設定"></button>
+          <span id="encoding"></span><span id="ending"></span>
+          <button data-cmd="languages" title="選擇語言" id="lang"></button>
+        </footer>
+      </main>
+    </div>
+    <div id="popup" role="menu" hidden></div>
+    <dialog id="dialog">
+      <header>
+        <strong id="dialogTitle"></strong>
+        <div class="fill"></div>
+        <button data-icon="x" title="關閉" data-cmd="dialogClose"></button>
+      </header>
+      <div id="body"></div>
+    </dialog>
+    <script src="editor.js"></script>
+  </body>
+</html>
