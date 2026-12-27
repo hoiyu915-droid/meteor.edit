@@ -1,0 +1,23 @@
+{
+  "project": "Meteor Edit",
+  "language": "繁體中文",
+  "model": {
+    "name": "local-example",
+    "temperature": 0.7,
+    "max_tokens": 4096,
+    "stream": true,
+    "stop": null
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "請幫我整理這段程式碼。"
+    },
+    {
+      "role": "user",
+      "content": "保留註解，並列出修改重點。"
+    }
+  ],
+  "tools": ["format", "validate"],
+  "save_history": false
+}
