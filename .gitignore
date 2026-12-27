@@ -1,0 +1,15 @@
+.DS_Store
+Build/
+node_modules/
+Installation/
+發行/
+*.xcuserstate
+*.app/
+*.zip
+*.dmg
+.env
+.env.*
+QuickNotes/
+Recovery/
+*.log
+__pycache__/
